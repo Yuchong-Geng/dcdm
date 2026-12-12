@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.DS_Store
+
+data/
+models/
+logs/
+outputs/
+lightning_logs/
+*.ckpt
+*.pt
+*.pth

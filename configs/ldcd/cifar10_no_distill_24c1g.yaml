@@ -1,0 +1,168 @@
+seed_everything: 6
+
+data:
+  class_path: dcdm.datasets.CIFAR10DataModule
+  init_args:
+    root: data/cifar10_clip_instrcutblip_vision
+    batch_size: 128
+    num_workers: 4
+
+model:
+  class_path: dcdm.nn.ldcd.LDCD
+  init_args:
+    first_stage_config:
+      target: dcdm.nn.autoencoder.AutoencoderKL
+      params:
+        embed_dim: 4
+        learning_rate: 4.5e-06
+        batch_size: 128
+        ckpt_path: models/first_state_models/autoencoderCIFAR10/latent_4x8x8/last-v2.ckpt
+        ddconfig:
+          double_z: true
+          z_channels: 4
+          resolution: 32
+          in_channels: 3
+          out_ch: 3
+          ch: 128
+          ch_mult:
+            - 1
+            - 2
+            - 4
+          num_res_blocks: 2
+          attn_resolutions: []
+          dropout: 0.0
+        lossconfig:
+          target: dcdm.ldm_modules.losses.LPIPSWithDiscriminator
+          params:
+            disc_start: 50001
+            kl_weight: 1.0e-06
+            disc_weight: 0.5
+    scale_factor: 1.0
+    scale_by_std: true
+    ckpt_path: null
+    ignore_keys: []
+    unet_config:
+      target: dcdm.ldm_modules.diffusionmodules.openaimodel.UNetModel
+      params:
+        image_size: 8
+        in_channels: 8
+        out_channels: 4
+        model_channels: 256
+        attention_resolutions:
+          - 8
+          - 4
+          - 2
+        crossattn_resolutions:
+          - 4
+          - 2
+        num_res_blocks: 2
+        channel_mult:
+          - 1
+          - 2
+          - 4
+        num_head_channels: 32
+        dropout: 0.1
+    unet_concept_conditioned: true
+    batch_size: 512
+    learning_rate: 5.0e-05
+    lr_scheduler_config: null
+    num_concepts: 24
+    num_classes: 10
+    classifier_dropout: 0.1
+    loss_kl_weight: 1.0e-10
+    kl_schedule_config:
+      attr_name: loss_kl_weight
+      start_value: 0
+      end_value: 1.0e-10
+      total_steps: 500000
+    loss_simple_weight: 1
+    loss_concept_distill_weight: 0
+    distill_cosine_variant: relational
+    distill_embed_mode: image_embeds_only
+    num_concept_groups: 1
+    use_group_specific_basis: false
+    dirichlet_kappa: 1
+    conditioning_key: null
+    concept_embed_dim: 64
+    enable_concept_film: true
+    freeze_unet_backbone: false
+    save_unet_only: false
+    unet_ckpt_path: models/ldcd/CIFAR10LDCDZeroCluster/post_300k/step=400000-train_loss_simple=0.1995.ckpt
+    unet_ckpt_ignore_keys: []
+    timesteps: 1000
+    beta_schedule: cosine
+    loss_type: l2
+    load_only_unet: false
+    monitor: val/loss
+    use_ema: true
+    use_ema_in_validation: true
+    first_stage_key: image
+    image_size: 8
+    channels: 4
+    log_every_t: 200
+    clip_denoised: true
+    linear_start: 0.0001
+    linear_end: 0.02
+    cosine_s: 0.008
+    given_betas: null
+    original_elbo_weight: 0.0
+    v_posterior: 0.0
+    l_simple_weight: 1.0
+    parameterization: eps
+    scheduler_config: null
+    use_positional_encodings: false
+    learn_logvar: false
+    logvar_init: 0.0
+
+trainer:
+  accelerator: gpu
+  strategy: auto
+  devices: 1
+  max_steps: 500000
+  val_check_interval: 50000
+  check_val_every_n_epoch: null
+  callbacks:
+    - class_path: lightning.pytorch.callbacks.RichProgressBar
+    - class_path: dcdm.trainer_utils.callbacks.BatchStepCheckpoint
+      init_args:
+        dirpath: models/ldcd/CIFAR10LDCDGroupedFiLM/no_distill/softplus/num_cluster=24_num_groups=1
+        monitor: null
+        save_top_k: -1
+        save_weights_only: false
+        save_last: false
+        auto_insert_metric_name: false
+        filename: step={step}-full_state_from_zero_cluster_step400000
+        every_n_train_steps: 50000
+        save_on_train_epoch_end: false
+        enable_version_counter: false
+        save_on_exception: true
+    - class_path: dcdm.trainer_utils.callbacks.BatchStepCheckpoint
+      init_args:
+        dirpath: models/ldcd/CIFAR10LDCDGroupedFiLM/no_distill/softplus/num_cluster=24_num_groups=1
+        monitor: train/loss_simple_epoch
+        save_top_k: 1
+        save_weights_only: false
+        save_last: false
+        mode: min
+        auto_insert_metric_name: false
+        filename: best_step={step}-train_loss_simple_epoch={train/loss_simple_epoch:.4f}_from_zero_cluster_step400000
+        every_n_epochs: 1
+        save_on_train_epoch_end: true
+    - class_path: lightning.pytorch.callbacks.LearningRateMonitor
+      init_args:
+        logging_interval: step
+    - class_path: dcdm.trainer_utils.callbacks.GenerateCallback
+      init_args:
+        bar_graph_every_n_steps: null
+        every_n_epochs: 1
+        sanity_check_log_images: false
+        validation_batch_idx: null
+        log_images_args:
+          cover_each_concept: true
+          samples_per_concept: 8
+        nrow: 8
+        image_save_dir: image_log
+        class_names: null
+  accumulate_grad_batches: 1
+  benchmark: true
+  default_root_dir: logs/ldcd/CIFAR10LDCDGroupedFiLM/no_distill/num_cluster=24_num_groups=1

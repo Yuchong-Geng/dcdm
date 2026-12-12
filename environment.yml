@@ -1,0 +1,38 @@
+name: dcdm
+channels:
+  - conda-forge
+  - pytorch
+  - nvidia
+  - defaults
+dependencies:
+  - python=3.10
+  - numpy>=2.0
+  - scikit-learn
+  - scipy
+  - pillow
+  - matplotlib
+  - seaborn
+  - tqdm
+  - pip
+  - pip:
+      # Versions used for the paper results.
+      - torch==2.10.0
+      - torchvision==0.25.0
+      - lightning==2.6.0
+      - fsspec
+      - "jsonargparse[signatures]>=4.27.7"
+      - "rich>=10.2.2"
+      - torchmetrics
+      - transformers==4.56.1
+      - datasets==4.1.0
+      - einops==0.3.0
+      - accelerate
+      - tensorboard
+      - omegaconf
+      - multiprocess
+      - packaging
+      - pyyaml
+      - lmdb  # LSUN data modules (torchvision.datasets.LSUN)
+      # taming has no taming/__init__.py, so only a path-based editable install makes it importable.
+      - -e git+https://github.com/CompVis/taming-transformers.git@3ba01b241669f5ade541ce990f7650a3b8f65318#egg=taming-transformers --config-settings editable_mode=compat
+      - -e .
