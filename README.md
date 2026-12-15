@@ -1,6 +1,6 @@
 # Dirichlet Concept Diffusion Models
 
-Code for *Unsupervised Concept Discovery with Dirichlet Concept Diffusion Models* (Yuchong Geng and Ao Tang, [NeurIPS 2026](https://openreview.net/forum?id=ahE8Fplb25)). The Python package is `dcdm`. `DCDM` trains in pixel space; `LDCD` uses a frozen first-stage autoencoder and trains diffusion in latent space.
+Code for *Unsupervised Concept Discovery with Dirichlet Concept Diffusion Models* (Yuchong Geng and Ao Tang, [NeurIPS 2026](https://openreview.net/forum?id=ahE8Fplb25), [arXiv:2612.20190](https://arxiv.org/abs/2612.20190)). The Python package is `dcdm`. `DCDM` trains in pixel space; `LDCD` uses a frozen first-stage autoencoder and trains diffusion in latent space.
 
 ## Setup
 
